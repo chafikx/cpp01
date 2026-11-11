@@ -22,12 +22,23 @@ int main(int argc, char **argv)
 	const std::string s1 = argv[2];
 	const std::string s2 = argv[3];
 
+	if (s1.empty())
+		return fail("s1 must not be empty");
+
 	std::ifstream in(filename.c_str(), std::ios::in | std::ios::binary);
 	if (!in.is_open())
 		return fail("cannot open '" + filename + "' for reading");
 
+	// A directory opens fine but fails on the first read (badbit),
+	// whereas an empty file only reaches eof.
+	in.peek();
+	if (in.bad())
+		return fail("cannot read '" + filename + "'");
+
 	std::ostringstream buffer;
 	buffer << in.rdbuf();
+	if (in.bad())
+		return fail("error while reading '" + filename + "'");
 
 	const std::string outName = filename + ".replace";
 	std::ofstream out(outName.c_str(), std::ios::out | std::ios::binary | std::ios::trunc);
@@ -35,5 +46,8 @@ int main(int argc, char **argv)
 		return fail("cannot open '" + outName + "' for writing");
 
 	out << replaceAll(buffer.str(), s1, s2);
+	out.flush();
+	if (out.fail())
+		return fail("error while writing '" + outName + "'");
 	return 0;
 }
