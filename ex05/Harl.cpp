@@ -32,3 +32,21 @@ void Harl::error(void)
 	std::cout << "[ ERROR ]" << std::endl;
 	std::cout << "This is unacceptable! I want to speak to the manager now." << std::endl;
 }
+
+void Harl::complain(std::string level)
+{
+	typedef void (Harl::*Complaint)(void);
+
+	const std::string	levels[4] = {"DEBUG", "INFO", "WARNING", "ERROR"};
+	const Complaint		complaints[4] = {&Harl::debug, &Harl::info, &Harl::warning, &Harl::error};
+
+	for (int i = 0; i < 4; i++)
+	{
+		if (levels[i] == level)
+		{
+			(this->*complaints[i])();
+			return ;
+		}
+	}
+	std::cout << "[ Probably complaining about insignificant problems ]" << std::endl;
+}
